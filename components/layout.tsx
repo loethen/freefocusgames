@@ -1,10 +1,15 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Header } from "./header"
 import { useState, useEffect, useCallback } from "react"
 import { Footer } from "./Footer"
 import { useLocale, useTranslations } from 'next-intl';
+import { ArrowUpRight } from "lucide-react";
+import { analytics } from "@/lib/analytics";
+
+const CEPIN_SIDEBAR_URL =
+    "https://cp.pixst.art/?utm_source=freefocusgames&utm_medium=referral&utm_content=sidebar";
 
 export function Layout({
     children,
@@ -13,6 +18,7 @@ export function Layout({
 }) {
     const t = useTranslations('common');
     const locale = useLocale();
+    const pathname = usePathname();
     // CSS chooses the initial viewport layout before hydration.
     const [isSidebarOpen, setIsSidebarOpen] = useState<boolean | null>(null);
     const [isMobile, setIsMobile] = useState(false);
@@ -92,6 +98,28 @@ export function Layout({
                     )}
                     <NavItem href="/tests">{t('tests')}</NavItem>
                     <NavItem href="/blog">{t('blog')}</NavItem>
+                    {locale === "zh" && (
+                        <>
+                            <div className="my-2 mr-2 border-t border-border/60" />
+                            <a
+                                href={CEPIN_SIDEBAR_URL}
+                                target="_blank"
+                                rel="noopener"
+                                onClick={() => {
+                                    navLinkClick();
+                                    analytics.promo.cepinClick({
+                                        link_location: "sidebar",
+                                        from_page: pathname || "/",
+                                        link_url: CEPIN_SIDEBAR_URL,
+                                    });
+                                }}
+                                className="group flex items-center justify-between hover:bg-accent p-2 rounded text-foreground font-semibold hover:pl-3 transition-all duration-200"
+                            >
+                                <span>儿童专注力测评</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+                            </a>
+                        </>
+                    )}
                 </nav>
             </div>
 

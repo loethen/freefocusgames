@@ -35,6 +35,12 @@ export interface RecommendationEventData {
   link_location?: string;
 }
 
+export interface PromoClickEventData {
+  link_location: string;
+  from_page?: string;
+  link_url: string;
+}
+
 export interface TutorialEventData {
   game_id: string;
   total_steps?: number;
@@ -99,6 +105,14 @@ export const trackGameRecommendationClick = (data: RecommendationEventData) => {
   });
 };
 
+export const trackCepinPromoClick = (data: PromoClickEventData) => {
+  trackEvent('cepin_promo_click', {
+    link_location: data.link_location,
+    from_page: data.from_page || '',
+    link_url: data.link_url
+  });
+};
+
 export const trackShareResults = (data: GameEventData) => {
   trackEvent('share_results', {
     game_id: data.game_id,
@@ -138,6 +152,9 @@ export const analytics = {
   },
   navigation: {
     recommendation: trackGameRecommendationClick
+  },
+  promo: {
+    cepinClick: trackCepinPromoClick
   },
   social: {
     share: trackShareResults

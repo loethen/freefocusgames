@@ -1,10 +1,13 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { useTranslations } from 'next-intl';
-import { Check, ArrowRight, Info } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Check, ArrowRight, ArrowUpRight, Info } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { analytics } from '@/lib/analytics';
+
+const CEPIN_ADHD_RESULT_URL =
+  'https://cp.pixst.art/?utm_source=freefocusgames&utm_medium=referral&utm_content=adhd_result';
 
 // Vanderbilt ADHD Rating Scale questions
 const ADHD_QUESTIONS = [
@@ -42,6 +45,7 @@ interface AssessmentInfo {
 type Step = 'intro' | 'info' | 'questionnaire' | 'results';
 
 export default function AdhdAssessmentFlow() {
+  const locale = useLocale();
   const t = useTranslations('adhdAssessment');
   const tQuestions = useTranslations('adhdAssessment.questions');
   const tResults = useTranslations('adhdAssessment.results');
@@ -452,6 +456,41 @@ export default function AdhdAssessmentFlow() {
             </p>
           )}
         </div>
+
+        {/* Chinese-only promo for Cepin child focus assessment */}
+        {locale === 'zh' && (
+          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="inline-block text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-0.5 rounded-full">
+                  6–12 岁进阶测评
+                </span>
+                <h3 className="font-semibold text-gray-900 dark:text-white">
+                  儿童专注力测评（9 项实操 + 19 页 A4 报告）
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  问卷只能初步了解日常表现。如果想更系统地看清孩子在专注力、记忆与执行上的具体短板，可体验面向 6–12 岁儿童的完整专注力测评，支持打印 19 页 A4 观察报告（教育参考）。
+                </p>
+              </div>
+              <a
+                href={CEPIN_ADHD_RESULT_URL}
+                target="_blank"
+                rel="noopener"
+                onClick={() => {
+                  analytics.promo.cepinClick({
+                    link_location: 'adhd_result',
+                    from_page: 'adhd-assessment',
+                    link_url: CEPIN_ADHD_RESULT_URL,
+                  });
+                }}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 px-5 py-2.5 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 text-sm font-medium rounded-lg transition-colors"
+              >
+                <span>查看儿童专注力测评</span>
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </div>
+        )}
 
         {/* Game Recommendations */}
         <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
